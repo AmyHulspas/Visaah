@@ -1,5 +1,6 @@
 #Ignore build directory
 build
+documentation/html
 
 #Ignore imgui configuration file
 imgui.ini

@@ -1,7 +1,7 @@
-#include <VisaahFramework/main.h>
+#include <VisaahFramework/renderer.h>
 
 int main() {
-    test();
+    renderWindow();
 
     return 0;
 }
