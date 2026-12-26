@@ -12,6 +12,7 @@ add_subdirectory(external)
 #Framework
 add_library(Visaah
     framework/src/renderer.cpp
+    framework/src/runner.cpp
 )
 
 target_include_directories(Visaah PUBLIC
