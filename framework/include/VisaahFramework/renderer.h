@@ -8,9 +8,24 @@
 const unsigned int screenWidth = 800;
 const unsigned int screenHeight = 600;
 
-int renderWindow();
+class Renderer {
+public:
+    Renderer();
+    ~Renderer();
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-void processInput(GLFWwindow *window);
+    void initialize();
+    void update();
+    void render();
+
+private:
+    int renderWindow();
+    unsigned int VAO = 0;
+    unsigned int VBO = 0;
+    unsigned int EBO = 0;
+
+    void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+    void processInput(GLFWwindow *window);
+
+}
 
 #endif
