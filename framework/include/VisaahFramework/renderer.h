@@ -16,16 +16,20 @@ public:
     void initialize();
     void update();
     void render();
+    void cleanup();
+
+    bool isRunning();
 
 private:
-    int renderWindow();
-    unsigned int VAO = 0;
-    unsigned int VBO = 0;
-    unsigned int EBO = 0;
+    GLFWwindow* _window = nullptr;
+    unsigned int _shaderProgram = 0;
+
+    unsigned int _VAO = 0;
+    unsigned int _VBO = 0;
+    unsigned int _EBO = 0;
 
     void framebuffer_size_callback(GLFWwindow* window, int width, int height);
     void processInput(GLFWwindow *window);
-
 }
 
 #endif

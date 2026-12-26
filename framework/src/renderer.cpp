@@ -1,19 +1,12 @@
 #include <VisaahFramework/renderer.h>
 
-const char *vertexShaderSource = "#version 330 core\n"
-    "layout (location = 0) in vec3 aPos;\n"
-    "void main()\n"
-    "{\n"
-    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    "}\0";
-const char *fragmentShaderSource = "#version 330 core\n"
-    "out vec4 FragColor;\n"
-    "void main()\n"
-    "{\n"
-    "   FragColor = vec4(0.1f, 0.0f, 0.0f, 1.0f);\n"
-    "}\n\0";
+Renderer::Renderer() {
+}
 
-int renderWindow() {
+Renderer::~Renderer() {
+}
+
+void Renderer::initialize() {
     //Initialize and configure glfw
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -21,15 +14,15 @@ int renderWindow() {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     //Create a window usuing glfw
-    GLFWwindow* window = glfwCreateWindow(screenWidth, screenHeight, "Visaah", NULL, NULL);
-    if (window == NULL) {
+    this->_window = glfwCreateWindow(screenWidth, screenHeight, "Visaah", NULL, NULL);
+    if (this->window == NULL) {
         std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
         return -1;
     }
 
-    glfwMakeContextCurrent(window);
-    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwMakeContextCurrent(this->_window);
+    glfwSetFramebufferSizeCallback(this->_window, framebuffer_size_callback);
 
     //Load all OpenGL function pointers
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -97,7 +90,6 @@ int renderWindow() {
         1, 2, 3   //Second Triangle
     };
 
-    unsigned int VBO, VAO, EBO;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);
@@ -116,45 +108,58 @@ int renderWindow() {
 
     glBindBuffer(GL_ARRAY_BUFFER, 0); 
     glBindVertexArray(0); 
+}
 
+void Renderer::update() {
+    //Process user inputs
+    processInput(this->_window);
+    this->render();
+    glfwPollEvents();
 
-    //Render the window
-    while (!glfwWindowShouldClose(window)) {
-        //Process user inputs
-        processInput(window);
+}
 
-        //Render the viewport
-        glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+void Renderer::render() {
+    //Render the viewport
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
 
-        //Render a triangle
-        glUseProgram(shaderProgram);
-        glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    //Render a triangle
+    glUseProgram(shaderProgram);
+    glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-        //Swap buffers and poll IO events (keys pressed/released, mouse moved, etc)
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
+    //Swap buffers and poll IO events (keys pressed/released, mouse moved, etc)
+    glfwSwapBuffers(this->_window);
+}
 
+void Renderer::cleanup() {
     //Terminate, clearing all previously allocated GLFW resources.
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &EBO);
     glDeleteProgram(shaderProgram);
-    glfwTerminate();
 
-    return 0;
+    if(_window != nullptr) {
+        glfwDestroyWindow(this->window);
+        _window = nullptr;
+    }
+
+    glfwTerminate();
+}
+
+bool Renderer::isRunning() {
+    return this->_window != nullptr && !glfwWindowShouldClose(this->_window);
+}
+
+//Whenever the window size changed (by OS or user resize) this callback function executes
+void Renderer::framebuffer_size_callback(GLFWwindow *window, int width, int height) {
+    //Make sure the viewport matches the new window dimensions
+    glViewport(0, 0, width, height);
 }
 
 //process all input: query GLFW whether relevant keys are pressed/released this frame and react accordingly
-void processInput(GLFWwindow *window) {
+void Renderer::processInput(GLFWwindow *window) {
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 }
 
-//Whenever the window size changed (by OS or user resize) this callback function executes
-void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
-    //Make sure the viewport matches the new window dimensions
-    glViewport(0, 0, width, height);
-}
