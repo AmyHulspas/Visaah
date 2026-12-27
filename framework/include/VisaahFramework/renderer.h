@@ -5,6 +5,10 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 
+#include <fstream>
+#include <sstream>
+#include <string>
+
 const unsigned int screenWidth = 800;
 const unsigned int screenHeight = 600;
 
@@ -28,8 +32,9 @@ private:
     unsigned int _VBO = 0;
     unsigned int _EBO = 0;
 
-    void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+    static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
     void processInput(GLFWwindow *window);
-}
+
+};
 
 #endif

@@ -15,10 +15,10 @@ void Renderer::initialize() {
 
     //Create a window usuing glfw
     this->_window = glfwCreateWindow(screenWidth, screenHeight, "Visaah", NULL, NULL);
-    if (this->window == NULL) {
+    if (this->_window == NULL) {
         std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
-        return -1;
+        return;
     }
 
     glfwMakeContextCurrent(this->_window);
@@ -27,15 +27,31 @@ void Renderer::initialize() {
     //Load all OpenGL function pointers
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cout << "Failed to initialize GLAD" << std::endl;
-        return -1;
+        return;
     }    
+
+    //Load shader files
+    // Load shader files
+    std::ifstream vertexFile("shaders/2D/sprite.vert");
+    std::ifstream fragmentFile("shaders/2D/sprite.frag");
+
+    std::stringstream vertexStream;
+    std::stringstream fragmentStream;
+
+    vertexStream << vertexFile.rdbuf();
+    fragmentStream << fragmentFile.rdbuf();
+
+    std::string vertexShaderCode = vertexStream.str();
+    std::string fragmentShaderCode = fragmentStream.str();
+
+    const char* vertexShaderSource = vertexShaderCode.c_str();
+    const char* fragmentShaderSource = fragmentShaderCode.c_str();
 
     //Build and compile shader
     //Vertex shader
     unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
     glCompileShader(vertexShader);
-    
     
     //Check for shader compile errors
     int success;
@@ -60,17 +76,17 @@ void Renderer::initialize() {
     }
     
     //Link shaders
-    unsigned int shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
+    this->_shaderProgram = glCreateProgram();
+    glAttachShader(this->_shaderProgram, vertexShader);
+    glAttachShader(this->_shaderProgram, fragmentShader);
+    glLinkProgram(this->_shaderProgram);
     
     
     //Check for linking errors
-    glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
+    glGetProgramiv(this->_shaderProgram, GL_LINK_STATUS, &success);
     
     if (!success) {
-        glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
+        glGetProgramInfoLog(this->_shaderProgram, 512, NULL, infoLog);
         std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
     }
     
@@ -90,17 +106,17 @@ void Renderer::initialize() {
         1, 2, 3   //Second Triangle
     };
 
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
+    glGenVertexArrays(1, &this->_VAO);
+    glGenBuffers(1, &this->_VBO);
+    glGenBuffers(1, &this->_EBO);
     
     //Bind the vertex array and buffers
-    glBindVertexArray(VAO);
+    glBindVertexArray(this->_VAO);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, this->_VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, this->_EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -124,8 +140,8 @@ void Renderer::render() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     //Render a triangle
-    glUseProgram(shaderProgram);
-    glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
+    glUseProgram(this->_shaderProgram);
+    glBindVertexArray(this->_VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     //Swap buffers and poll IO events (keys pressed/released, mouse moved, etc)
@@ -134,13 +150,13 @@ void Renderer::render() {
 
 void Renderer::cleanup() {
     //Terminate, clearing all previously allocated GLFW resources.
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
-    glDeleteProgram(shaderProgram);
+    glDeleteVertexArrays(1, &this->_VAO);
+    glDeleteBuffers(1, &this->_VBO);
+    glDeleteBuffers(1, &this->_EBO);
+    glDeleteProgram(this->_shaderProgram);
 
     if(_window != nullptr) {
-        glfwDestroyWindow(this->window);
+        glfwDestroyWindow(this->_window);
         _window = nullptr;
     }
 

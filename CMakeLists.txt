@@ -4,6 +4,12 @@ project(Visaah LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+#Copy shaders into the build directory
+file(COPY
+    ${CMAKE_SOURCE_DIR}/framework/shaders
+    DESTINATION ${CMAKE_BINARY_DIR}
+)
+
 set(OpenGL_GL_PREFERENCE GLVND)
 find_package(OpenGL REQUIRED)
 
