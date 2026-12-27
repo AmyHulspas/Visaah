@@ -1,7 +1,8 @@
-#include <VisaahFramework/renderer.h>
+#include <VisaahFramework/runner.h>
 
 int main() {
-    renderWindow();
+    Runner runner;
+    runner.run();
 
     return 0;
 }
