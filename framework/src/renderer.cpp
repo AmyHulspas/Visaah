@@ -31,7 +31,6 @@ void Renderer::initialize() {
     }    
 
     //Load shader files
-    // Load shader files
     std::ifstream vertexFile("shaders/2D/sprite.vert");
     std::ifstream fragmentFile("shaders/2D/sprite.frag");
 
